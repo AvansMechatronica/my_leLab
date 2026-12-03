@@ -106,14 +106,19 @@ def get_joint_positions_from_robot(robot, robot_type: str = SO101_ROBOT_TYPE) ->
                 "wrist_3_joint",
                 "robotiq_85_left_knuckle_joint",
             )
+            def _lookup(name: str):
+                # The UR robot publishes plain joint names; other robots use "<name>.pos".
+                for key in (f"{name}.pos", name):
+                    if key in observation:
+                        return observation[key]
+                if name == "robotiq_85_left_knuckle_joint":
+                    return observation.get("gripper_joint.pos", observation.get("gripper_joint"))
+                return None
+
             positions = {
-                name: observation[f"{name}.pos"]
-                for name in ur_joint_names
-                if f"{name}.pos" in observation
+                name: value for name in ur_joint_names if (value := _lookup(name)) is not None
             }
-            missing = [
-                f"{name}.pos" for name in ur_joint_names[:6] if f"{name}.pos" not in observation
-            ]
+            missing = [f"{name}.pos" for name in ur_joint_names[:6] if name not in positions]
             now = time.monotonic()
             if missing and now - getattr(get_joint_positions_from_robot, "_last_ur_warning", -math.inf) >= 5:
                 logger.warning("UR joint positions not available: %s", ", ".join(missing))

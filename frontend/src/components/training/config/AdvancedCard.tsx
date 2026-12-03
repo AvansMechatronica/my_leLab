@@ -73,6 +73,7 @@ const AdvancedCard: React.FC<ConfigComponentProps> = ({ config, updateConfig }) 
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-600 text-white">
                       <SelectItem value="auto">Auto</SelectItem>
+                      <SelectItem value="cuda">CUDA (GPU)</SelectItem>
                       <SelectItem value="cpu">CPU</SelectItem>
                     </SelectContent>
                   </Select>

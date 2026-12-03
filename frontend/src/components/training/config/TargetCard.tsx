@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useApi } from "@/contexts/ApiContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
@@ -35,6 +36,15 @@ const TargetCard: React.FC<TargetCardProps> = ({
   loading,
 }) => {
   const target = config.target;
+  const { baseUrl, fetchWithHeaders } = useApi();
+  const [cuda, setCuda] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    fetchWithHeaders(`${baseUrl}/system/cuda-status`)
+      .then((r) => r.json())
+      .then((d) => setCuda(Boolean(d.cuda_available)))
+      .catch(() => setCuda(null));
+  }, [baseUrl, fetchWithHeaders]);
   const value =
     target.runner === "local" ? "local" : `hf:${target.flavor ?? ""}`;
 
@@ -60,7 +70,9 @@ const TargetCard: React.FC<TargetCardProps> = ({
               <SelectValue placeholder={loading ? "Loading…" : "Select target"} />
             </SelectTrigger>
             <SelectContent className="bg-slate-800 border-slate-600 text-white">
-              <SelectItem value="local">Local — your machine (free)</SelectItem>
+              <SelectItem value="local">Local — your machine
+                {cuda === null ? "" : cuda ? " (CUDA GPU)" : " (CPU)"} (free)
+              </SelectItem>
               {flavors.map((f) => (
                 <SelectItem
                   key={f.name}
