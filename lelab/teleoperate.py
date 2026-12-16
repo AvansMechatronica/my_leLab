@@ -31,6 +31,7 @@ from .utils.robot_devices import (
     JOINT_JOG_TELEOPERATOR_TYPES,
     SO101_ROBOT_TYPE,
     SO101_TELEOPERATOR_TYPE,
+    TEACHBOT_TYPE,
     UR_ROBOT_TYPE,
     make_robot,
     make_robot_config,
@@ -50,6 +51,12 @@ current_robot = None
 current_teleop = None
 current_teleop_cameras: dict[str, Any] = {}
 current_robot_type = SO101_ROBOT_TYPE
+
+
+def _teleoperation_poll_interval(teleoperator_type: str) -> float:
+    if teleoperator_type in JOINT_JOG_TELEOPERATOR_TYPES or teleoperator_type == TEACHBOT_TYPE:
+        return 0.05
+    return 0.001
 
 
 class TeleoperateRequest(BaseModel):
@@ -366,12 +373,7 @@ def handle_start_teleoperation(request: TeleoperateRequest, websocket_manager=No
                         except Exception as e:
                             logger.error(f"Error broadcasting joint data: {e}")
 
-                    poll_interval = (
-                        0.05
-                        if request.teleoperator_type in JOINT_JOG_TELEOPERATOR_TYPES
-                        else 0.001
-                    )
-                    time.sleep(poll_interval)
+                    time.sleep(_teleoperation_poll_interval(request.teleoperator_type))
             except Exception as e:
                 logger.error(f"Error during teleoperation loop: {e}")
             finally:
