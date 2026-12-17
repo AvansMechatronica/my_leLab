@@ -44,10 +44,15 @@ FOLLOWER_CONFIG_FILE = os.path.join(CONFIG_STORAGE_PATH, "follower_config.txt")
 # Robot config records (per-robot JSON metadata)
 ROBOTS_PATH = os.path.expanduser("~/.cache/huggingface/lerobot/robots")
 
-DEFAULT_UR_ACTION_TYPE = "movegroup_servo_jog"
+# direct_joint_position streams rate-limited joint positions straight to the UR's
+# forward_position_controller. MoveIt Servo (movegroup_servo_jog) caps the real speed at
+# ~0.25 rad/s because it integrates from the measured state; direct reaches ~1.5 rad/s,
+# but without Servo's collision checking.
+DEFAULT_UR_ACTION_TYPE = "direct_joint_position"
 UR_ACTION_TYPES = frozenset(
     {
         DEFAULT_UR_ACTION_TYPE,
+        "movegroup_servo_jog",
         "movegroup_follow_joint_trajectory",
         "joint_position",
     }

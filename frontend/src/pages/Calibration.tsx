@@ -95,7 +95,7 @@ const Calibration = () => {
   const [deviceType, setDeviceType] = useState<string>("teleop");
   const [robotType, setRobotType] = useState("so101_follower");
   const [teleoperatorType, setTeleoperatorType] = useState("so101_leader");
-  const [urActionType, setUrActionType] = useState("movegroup_servo_jog");
+  const [urActionType, setUrActionType] = useState("direct_joint_position");
   const [port, setPort] = useState<string>("");
   const [robot, setRobot] = useState<RobotRecord | null>(null);
   const [cameras, setCameras] = useState<CameraConfig[]>([]);
@@ -131,7 +131,7 @@ const Calibration = () => {
       if (!r || cancelled) return;
       setRobotType(r.robot_type || "so101_follower");
       setTeleoperatorType(r.teleoperator_type || "so101_leader");
-      setUrActionType(r.ur_action_type || "movegroup_servo_jog");
+      setUrActionType(r.ur_action_type || "direct_joint_position");
       // Default to the first incomplete side in the checklist (leader, then follower).
       const defaultDevice = !r.leader_config
         ? "teleop"
@@ -773,8 +773,11 @@ const Calibration = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="direct_joint_position">
+                        Direct Joint Position (default, fast, no collision checking)
+                      </SelectItem>
                       <SelectItem value="movegroup_servo_jog">
-                        MoveGroup Servo Jog (default)
+                        MoveGroup Servo Jog (slow, ~0.25 rad/s)
                       </SelectItem>
                       <SelectItem value="movegroup_servo_twist" disabled>
                         MoveGroup Servo Twist (requires an unsupported teleoperator)
@@ -795,8 +798,10 @@ const Calibration = () => {
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-slate-400">
-                    Joint Jog, Follow Joint Trajectory, and Joint Position are
-                    available. Twist requires a teleoperator that LeLab does
+                    Direct Joint Position, Joint Jog, Follow Joint Trajectory, and
+                    Joint Position are available. Direct Joint Position follows at
+                    up to 1.5 rad/s but bypasses MoveIt Servo, so there is no
+                    collision checking. Twist requires a teleoperator that LeLab does
                     not currently integrate; Servo Pose, Cartesian Velocity,
                     and None are unavailable for teleoperation.
                   </p>

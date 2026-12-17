@@ -54,7 +54,11 @@ current_robot_type = SO101_ROBOT_TYPE
 
 
 def _teleoperation_poll_interval(teleoperator_type: str) -> float:
-    if teleoperator_type in JOINT_JOG_TELEOPERATOR_TYPES or teleoperator_type == TEACHBOT_TYPE:
+    if teleoperator_type == TEACHBOT_TYPE:
+        # The UR controller interpolates between targets at 125 Hz; a faster target
+        # rate only lowers the latency (20 Hz added up to 50 ms).
+        return 0.02
+    if teleoperator_type in JOINT_JOG_TELEOPERATOR_TYPES:
         return 0.05
     return 0.001
 

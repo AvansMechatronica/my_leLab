@@ -45,7 +45,7 @@ const RobotConfigManager: React.FC<RobotConfigManagerProps> = ({
           follower_config: robot.follower_config,
           robot_type: robot.robot_type || "so101_follower",
           teleoperator_type: robot.teleoperator_type || "so101_leader",
-          ur_action_type: robot.ur_action_type || "movegroup_servo_jog",
+          ur_action_type: robot.ur_action_type || "direct_joint_position",
           robot_name: robot.name,
           cameras: serializeCameras(robot.cameras ?? []),
         }),

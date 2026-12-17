@@ -111,7 +111,7 @@ def test_robot_record_save_get_delete_round_trip(tmp_lerobot_home: Path) -> None
     assert loaded["leader_port"] == "/dev/ttyUSB0"
     assert loaded["robot_type"] == "so101_follower"
     assert loaded["teleoperator_type"] == "so101_leader"
-    assert loaded["ur_action_type"] == "movegroup_servo_jog"
+    assert loaded["ur_action_type"] == "direct_joint_position"
 
     listed = cfg.list_robot_records()
     assert any(r["name"] == "lab1" for r in listed)

@@ -45,11 +45,12 @@ def test_handle_get_joint_positions_returns_dict_when_idle() -> None:
     assert isinstance(result, dict)
 
 
-def test_teachbot_teleoperation_is_rate_limited_to_20_hz() -> None:
+def test_teachbot_teleoperation_is_rate_limited_to_50_hz() -> None:
     from lelab.teleoperate import _teleoperation_poll_interval
-    from lelab.utils.robot_devices import TEACHBOT_TYPE
+    from lelab.utils.robot_devices import KEYBOARD_JOINT_JOG_TYPE, TEACHBOT_TYPE
 
-    assert _teleoperation_poll_interval(TEACHBOT_TYPE) == 0.05
+    assert _teleoperation_poll_interval(TEACHBOT_TYPE) == 0.02
+    assert _teleoperation_poll_interval(KEYBOARD_JOINT_JOG_TYPE) == 0.05
 
 
 def test_get_joint_positions_from_robot_uses_provided_object() -> None:
