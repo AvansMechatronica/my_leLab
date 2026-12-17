@@ -104,6 +104,8 @@ pip install -e my_lerobot_ros/lerobot-teleoperator-teachbot
 
 Start the ROS 2 robot and Teachbot drivers before starting a LeLab session. Select **Universal Robot (ROS 2)** and **Teachbot (ROS 2)** in the device setup page; LeLab keeps their ROS connections open between teleoperation, recording, and replay sessions and closes them when the app exits.
 
+Choose how the UR is driven with **UR control mode** in the robot profile. The default, **Direct Joint Position**, follows the Teachbot at up to about 1.5 rad/s but bypasses MoveIt Servo, so there is **no collision checking**; **MoveGroup Servo Jog** keeps collision checking but limits the robot to about 0.25 rad/s. See [control modes](https://avansmechatronica.github.io/my_lerobot_ros/documentation/movegroup_control_modes.html) for the trade-offs and settings. Switching the Teachbot off (button 1) stops the arm where it is.
+
 ## Keyboard and gamepad teleoperation
 
 Select **Keyboard (joint jog)** or **Gamepad (joint jog)** as the teleoperator in the device setup page. These controls do not need a serial port or calibration file; connect the input device to the computer running LeLab.

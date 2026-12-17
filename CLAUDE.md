@@ -74,3 +74,25 @@ Hardcoded for **SO-101 leader/follower arms** (`so101_leader`, `so101_follower`)
 ## Phone camera / HTTPS
 
 Phone-as-camera streaming requires HTTPS. See [PHONE_CAMERA_SETUP.md](PHONE_CAMERA_SETUP.md) and [HTTPS_SETUP.md](HTTPS_SETUP.md). Self-signed certs go in `certs/`. The default `lelab-fullstack` does **not** start with HTTPS — for phone cameras run uvicorn manually with `--ssl-keyfile certs/key.pem --ssl-certfile certs/cert.pem`.
+
+## Avans fork: UR5 and Teachbot integration
+
+This repository (AvansMechatronica/my_leLab) is a fork of huggingface/lelab. The "Hardware target" section above describes upstream; this fork also drives a UR5 through ROS 2 (`lerobot_robot_ur`) with the Teachbot (`lerobot_teleoperator_teachbot`), plus keyboard/gamepad joint jogging ([joint_jog.py](lelab/joint_jog.py)). Both ROS packages live in the separate [my_lerobot_ros](https://github.com/AvansMechatronica/my_lerobot_ros) repository and must be installed in the same environment as LeLab.
+
+- Device construction goes through [utils/robot_devices.py](lelab/utils/robot_devices.py) (`make_robot_config`, `make_teleoperator_config`), not through `SO101*Config` directly. ROS-backed devices (UR, Teachbot) are cached and stay connected between sessions; they are rebuilt only when their config changes.
+- Each robot profile stores `ur_action_type`; the allowed values and the default are `UR_ACTION_TYPES` / `DEFAULT_UR_ACTION_TYPE` in [utils/config.py](lelab/utils/config.py). The default is `direct_joint_position`: rate-limited position streaming without MoveIt Servo (fast, but no collision checking). `movegroup_servo_jog` keeps Servo's collision checking but caps the robot at ~0.25 rad/s.
+- The teleoperation loop polls the Teachbot at 50 Hz (`_teleoperation_poll_interval` in [teleoperate.py](lelab/teleoperate.py)); the UR controller interpolates at 125 Hz.
+- A disabled Teachbot sends only the gripper value; the UR then holds its position. Don't substitute 0.0 for missing arm joints anywhere: that drives the arm to the offset pose.
+- Tests: when ROS 2 is sourced, run `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest`, because ROS's pytest plugin needs `lark`.
+
+### Syncing with upstream
+
+Remote `upstream` is https://github.com/huggingface/lelab.git and the histories are connected (merged 2026-12-17), so:
+
+```bash
+git fetch upstream
+git switch -c upstream-sync
+git merge upstream/main
+```
+
+When resolving conflicts, keep the UR/Teachbot branches (for example the UR branch in `get_joint_positions_from_robot` and the `robot_devices` imports) and take upstream's changes for SO-101. Keep fork-specific notes in this section so merges of this file stay small.
